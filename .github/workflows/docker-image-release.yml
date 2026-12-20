@@ -6,7 +6,7 @@ on:
       - published
 
 permissions:
-  contents: write
+  contents: read
   packages: write
 
 jobs:
@@ -42,35 +42,21 @@ jobs:
         with:
           context: ./api
           push: true
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
           tags: |
             ghcr.io/${{ steps.repo.outputs.repo }}-api:${{ steps.version.outputs.version }}
             ghcr.io/${{ steps.repo.outputs.repo }}-api:latest
 
-      - name: Build and push fontend image
+      - name: Build and push frontend image
         uses: docker/build-push-action@v6
         with:
           context: ./web
           push: true
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
           tags: |
             ghcr.io/${{ steps.repo.outputs.repo }}-frontend:${{ steps.version.outputs.version }}
             ghcr.io/${{ steps.repo.outputs.repo }}-frontend:latest
-
-      - name: Save Docker image
-        run: |
-          docker save \
-            kuturl-api:${{ steps.version.outputs.version }} \
-            | gzip > api-v${{ steps.version.outputs.version }}.tar.gz
-
-          docker save \
-            kuturl-frontend:${{ steps.version.outputs.version }} \
-            | gzip > frontend-v${{ steps.version.outputs.version }}.tar.gz
-
-      - name: Attach Docker image to Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release upload \
-            "${{ github.event.release.tag_name }}" \
-            "api-v${{ steps.version.outputs.version }}.tar.gz" \
-            "frontend-v${{ steps.version.outputs.version }}.tar.gz" \
-            --clobber
