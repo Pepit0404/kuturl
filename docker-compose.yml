@@ -27,7 +27,7 @@ services:
 
   api:
     container_name: kuturl_api
-    build: api/
+    image: ghcr.io/pepit0404/kuturl-api:latest
     environment:
       PORT: ${API_PORT:-4481}
       DB_USER: ${DB_USER:-kuturl}
@@ -44,7 +44,7 @@ services:
 
   front:
     container_name: kuturl_front
-    build: web/
+    image: ghcr.io/pepit0404/kuturl-frontend:latest
     environment:
       BASEPATH: "${FRONTEND_BASEPATH:-}"
     ports:
