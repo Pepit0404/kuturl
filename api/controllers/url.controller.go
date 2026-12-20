@@ -3,6 +3,7 @@ package controllers
 import (
 	"crypto/rand"
 	"database/sql"
+	"fmt"
 	"kuturl/app"
 	"kuturl/models"
 	"log"
@@ -75,6 +76,10 @@ func (ctrl *Controller) CreateShortURL(c *gin.Context) (int, any) {
 		shorterURL = generateShorterUrl(SHORTER_URL_LENTH)
 	} else {
 		shorterURL = requestData.ShortURL
+
+		if result, bad := ctrl.app.Services.URLService.CheckShortURL(shorterURL); !result {
+			return http.StatusBadRequest, fmt.Sprintf(`"%s" isn't allowed in desired link`, bad)
+		}
 	}
 
 	for {

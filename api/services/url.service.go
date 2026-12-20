@@ -4,11 +4,13 @@ import (
 	"database/sql"
 	"kuturl/models"
 	"log"
+	"regexp"
 )
 
 type URLService interface {
 	GetOriginalURL(shortURL string) (*models.URL, error)
 	CreateShortURL(url *models.URL) (*models.URL, error)
+	CheckShortURL(short string) (bool, string)
 }
 
 func NewUrlService(db *sql.DB) URLService {
@@ -45,4 +47,14 @@ func (s *Service) CreateShortURL(url *models.URL) (*models.URL, error) {
 	}
 
 	return url, nil
+}
+
+func (s *Service) CheckShortURL(short string) (bool, string) {
+	invalidShortURLCharRegex := regexp.MustCompile(`[^A-Za-z0-9._~-]`)
+
+	if bad := invalidShortURLCharRegex.FindString(short); bad != "" {
+		return false, bad
+	}
+
+	return true, ""
 }

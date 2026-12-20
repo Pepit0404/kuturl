@@ -187,3 +187,78 @@ func TestCreateShortURL_DuplicateError(t *testing.T) {
 		t.Errorf("Mock expectations not met: %v", err)
 	}
 }
+
+func TestCheckShortURL(t *testing.T) {
+	tests := [] struct {
+		name string
+		short string
+		want bool
+	} {
+		{
+			name: "default",
+			short: "toto",
+			want: true,
+		},
+		{
+			name: "true with -",
+			short: "123-",
+			want: true,
+		},
+		{
+			name: "false because ?",
+			short: "123?",
+			want: false,
+		},
+		{
+			name: "false because #",
+			short: "123#",
+			want: false,
+		},
+		{
+			name: "false because &",
+			short: "123&",
+			want: false,
+		},
+		{
+			name: "false because %",
+			short: "123%",
+			want: false,
+		},
+		{
+			name: "false because @",
+			short: "123@",
+			want: false,
+		},
+		{
+			name: "false because =",
+			short: "123=",
+			want: false,
+		},
+		{
+			name: "false because +",
+			short: "123+",
+			want: false,
+		},
+		{
+			name: "false because ;",
+			short: "123;",
+			want: false,
+		},
+		{
+			name: "false because /",
+			short: "12/3",
+			want: false,
+		},
+	}
+
+	db, _, _ := sqlmock.New()
+	service := NewUrlService(db)
+
+	for _, tt := range tests {
+	  t.Run(tt.name, func(t *testing.T) {
+	      if got, _ := service.CheckShortURL(tt.short); got != tt.want {
+	          t.Errorf("CheckShortURL() = %v, want %v", got, tt.want)
+	      }
+	  })
+    }
+}
